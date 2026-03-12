@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>C4D视界 · 高级C4D风格海报提示词生成器 - 古月AI智能体</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Microsoft YaHei",sans-serif;}
+body{
+  background: linear-gradient(135deg,#0ff,#f0f,#ff0,#f0f,#0ff);
+  background-size: 400% 400%;
+  animation: gradientBG 25s ease infinite;
+  min-height:100vh;
+  color:#fff;
+  padding:60px;
+}
+@keyframes gradientBG{
+  0%{background-position:0% 50%;}
+  50%{background-position:100% 50%;}
+  100%{background-position:0% 50%;}
+}
+.container{max-width:1200px;margin:auto;}
+h1{text-align:center;font-size:32px;margin-bottom:40px;font-weight:800;text-shadow:2px 2px 6px rgba(0,0,0,0.7);}
+.card{
+  background:rgba(0,0,0,0.6);
+  backdrop-filter:blur(20px);
+  padding:30px;
+  border-radius:25px;
+  border:2px solid;
+  border-image: linear-gradient(45deg,#0ff,#f0f,#ff0,#f0f,#0ff) 1;
+  box-shadow:0 15px 35px rgba(0,0,0,0.6);
+  margin-bottom:30px;
+  transition:0.3s;
+}
+.card:hover{transform:translateY(-3px) scale(1.02);}
+label{font-size:14px;opacity:0.9;color:#fff;}
+input{
+  width:100%;
+  padding:14px;
+  margin-top:8px;
+  margin-bottom:18px;
+  background:rgba(0,0,0,0.4);
+  border:1px solid #0ff;
+  border-radius:12px;
+  color:white;
+  font-size:16px;
+}
+button{
+  padding:14px 20px;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  font-size:16px;
+  font-weight:700;
+  background: linear-gradient(135deg,#0ff,#f0f,#ff0,#f0f,#0ff);
+  color:#000;
+  box-shadow:0 6px 18px rgba(0,0,0,0.5);
+  transition:0.3s;
+}
+button:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(0,0,0,0.6);}
+.generate{width:100%;margin-top:10px;}
+.results{display:grid;grid-template-columns:repeat(auto-fill,minmax(450px,1fr));gap:20px;}
+.promptCard{
+  background:rgba(0,0,0,0.65);
+  border-radius:18px;
+  border-left:5px solid #f0f;
+  border-top:5px solid #0ff;
+  padding:22px;
+  line-height:1.8;
+  position:relative;
+  box-shadow:0 10px 25px rgba(0,0,0,0.5);
+  transition:0.3s;
+}
+.promptCard:hover{transform:scale(1.02);}
+.promptTitle{font-size:18px;font-weight:800;margin-bottom:10px;color:#0ff;text-shadow:1px 1px 3px #000;}
+.promptText{white-space:pre-wrap;font-size:14px;opacity:0.95;color:#fff;}
+.copyBtn{
+  margin-top:16px;
+  background:linear-gradient(135deg,#f0f,#0ff,#ff0);
+  padding:8px 16px;
+  border-radius:10px;
+  color:#000;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+  transition:0.3s;
+}
+.copyBtn.copied{background:rgba(100,100,100,0.8);color:#fff;}
+.copyBtn:hover{transform:translateY(-2px);}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>C4D视界 · 高级C4D风格海报提示词生成器 - 古月AI智能体</h1>
+
+<div class="card">
+<label>海报主题 / 产品名称</label>
+<input id="title" placeholder="例如：未来音乐节">
+<label>海报副标题 / 卖点</label>
+<input id="subtitle" placeholder="例如：三维沉浸体验">
+<button class="generate" onclick="generate()">生成20组C4D风格提示词</button>
+</div>
+
+<div id="results" class="results"></div>
+</div>
+
+<script>
+function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+let assistTexts=[
+  "Limited Edition","New Launch","World Premiere","沉浸体验","C4D渲染","光影氛围","材质细节","未来感","科技感","潮流感",
+  "三维立体字","浮动标签","发光小字","环绕光带","软体质感","玻璃折射","金属拉丝","霓虹光效","动力学模拟","粒子特效"
+];
+
+let coreElements=[
+  "产品、人物、角色、抽象几何体、场景",
+  "动力学效果：破碎、布料、流体",
+  "粒子系统、光效元素",
+  "抽象机械结构、超现实组合体",
+  "C4D建模渲染主体物",
+  "软体充气材质物体",
+  "霓虹灯条、光带装饰",
+  "三维几何造型、抽象雕塑"
+];
+
+let visualStyles=[
+  "三维立体感通过光影、透视、景深塑造空间",
+  "材质表现：金属拉丝、玻璃折射、亚克力透光、磨砂塑料、软体材质、发光材质",
+  "光影氛围：全局光照、体积光、霓虹光效、焦散效果",
+  "动力学模拟：破碎、飘浮、扭曲、变形",
+  "景深效果突出焦点，背景虚化",
+  "粒子特效、光晕、折射反射增强三维感",
+  "三维场景与文字穿插嵌入，增强空间层次",
+  "光带环绕、悬浮标签、浮动铭牌点缀"
+];
+
+let layoutStyles=[
+  "主标题三维立体字悬浮嵌入主体物，副标题漂浮环绕光带，辅助文字沿透视线条排列",
+  "主标题嵌入抽象几何体，副标题铭牌形式，辅助文字环绕粒子光效",
+  "主标题立体金属渲染，副标题悬浮光效标签，辅助文字错位浮动",
+  "主标题软体充气质感字体，副标题霓虹光带环绕，辅助文字沿动力学模拟轨迹排列"
+];
+
+function generate(){
+  let title=document.getElementById("title").value.trim();
+  let subtitle=document.getElementById("subtitle").value.trim();
+  if(!title){alert("请输入海报主题");return;}
+  let container=document.getElementById("results");
+  container.innerHTML="";
+  
+  for(let i=1;i<=20;i++){
+    let assist=rand(assistTexts);
+    let core=rand(coreElements);
+    let style=rand(visualStyles);
+    let layout=rand(layoutStyles);
+    
+    let text=`主标题：${title}
+副标题：${subtitle}
+辅助文字 / 标签：${assist}
+核心视觉元素：${core}
+视觉表现手法：${style}
+文字布局：${layout}
+风格描述：C4D三维渲染质感、科技感/潮流感、光影氛围强烈、材质细节丰富、色彩鲜艳或高对比、空间层次分明、视觉冲击力强、整体充满未来感与设计感。`;
+    
+    let card=document.createElement("div");
+    card.className="promptCard";
+    card.innerHTML=`
+      <div class="promptTitle">提示词 #${i}</div>
+      <div class="promptText">${text}</div>
+      <button class="copyBtn">复制提示词</button>
+    `;
+    let btn=card.querySelector("button");
+    btn.onclick=function(){
+      navigator.clipboard.writeText(text);
+      btn.innerText="已复制";
+      btn.classList.add("copied");
+      setTimeout(()=>{
+        btn.innerText="复制提示词";
+        btn.classList.remove("copied");
+      },3000);
+    };
+    container.appendChild(card);
+  }
+}
+</script>
+</body>
+</html>
